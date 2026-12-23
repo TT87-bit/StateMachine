@@ -1,0 +1,1 @@
+This package provides simple abstract base classes for implementing the state machine design pattern. For more information, see Documentation/index.md.

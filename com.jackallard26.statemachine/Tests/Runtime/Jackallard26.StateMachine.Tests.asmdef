@@ -1,0 +1,11 @@
+{
+    "name": "Jackallard26.StateMachine.Tests",
+    "references": [
+        "Jackallard26.StateMachine"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": []
+}

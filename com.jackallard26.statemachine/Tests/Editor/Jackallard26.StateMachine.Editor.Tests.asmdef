@@ -1,0 +1,14 @@
+{
+    "name": "Jackallard26.StateMachine.Editor.Tests",
+    "references": [
+        "Jackallard26.StateMachine.Editor",
+        "Jackallard26.StateMachine"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": []
+}

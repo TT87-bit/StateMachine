@@ -1,0 +1,20 @@
+{
+  "name": "com.jackallard26.statemachine",
+  "displayName": "State Machine",
+  "version": "0.1.2",
+  "unity": "2022.3",
+  "unityRelease": "44f1",
+  "dependencies": {
+    "com.unity.test-framework": "1.6.0"
+  },
+  "author": {
+    "name": "Jack Allard",
+    "url": "http://www.example.com",
+    "email": "example@email.com"
+  },
+  "changelogUrl": "https://example.com/changelog.html",
+  "documentationUrl": "https://example.com/",
+  "licensesUrl": "https://example.com/licensing.html",
+  "hideInEditor": false,
+  "description": "This package provides simple classes for implementing the state machine design pattern. For more information, see Documentation/index.md."
+}

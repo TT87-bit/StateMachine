@@ -1,0 +1,1 @@
+This package is free to use in any way you please, though credit would be appreciated!
