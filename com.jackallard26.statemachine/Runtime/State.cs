@@ -1,20 +1,31 @@
+using System;
+
 /// <summary>
 /// Represents a state a <c>StateMachine</c> may occupy.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A new instance will be created each time a state machine enters a state of the type indicated by the class. This allows 
-/// <c>State</c>s to contain data specific to the state machine calling its methods, a specific instance of an action being performed, 
-/// etc. Typically, the <c>StateFactory</c> that constructs a <c>State</c> is responsible for assigning that data to the state.
+/// A new <c>State</c> instance must be created each time a <c>StateMachine</c> needs to enter it, or an error will be thrown.
+/// This ensures that the only object with a reference to the <c>State</c> will be the <c>StateMachine</c> occupying it, and that each
+/// <c>State</c> instance will only be used by that state machine.
 /// </para><para>
-/// States are not meant to be constructed except by <c>StateFactory</c>s. To enforce this, try making the constructors for 
-/// subclasses <c>internal</c> and placing the corresponding factory class(es) in the same assembly. The only way to "assign" a 
-/// state to a state machine is through the machine's constructor or <c>QueueStateTransition()</c> method, which each take a 
-/// <c>StateFactory</c> to construct the new <c>State</c> as an argument.
+/// Since each <c>State</c> belongs to a single, specific <c>StateMachine</c>, subclasses can have instance variables describing that
+/// state machine and what it controls. These variables will generally be initialized by the <c>StateFactory</c> that constructs the
+/// <c>State</c> from within the <c>StateMachine</c> constructor or <c>StateMachine.QueueStateTransition()</c>.
 /// </para>
 /// </remarks>
 public abstract class State
 {
+    private bool assigned = false;
+
+    internal void AlreadyAssignedCheck()
+    {
+        if(assigned)
+            throw new Exception("Attempted to \"enter\" a State object that has already been entered before. A new State object " +
+            "should be constructed each time a StateMachine needs to enter one.");
+        assigned = true;
+    }
+
     /// <summary>
     /// Called when a state machine transitions into this state, or is constructed with this state as its initial state. 
     /// Does nothing by default.
