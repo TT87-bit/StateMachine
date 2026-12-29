@@ -4,20 +4,20 @@ public abstract class StateMachineMB<TMachine, TState, TStateFactoryInput> : Mon
 where TState: State
 where TMachine: MBLikeStateMachine<TState, TStateFactoryInput>
 {
-    protected abstract TMachine InitStateMachine();
+    protected abstract TMachine CreateStateMachine();
     protected TMachine StateMachine {get; private set;}
     protected readonly StateMachineInitTime InitTime = StateMachineInitTime.AWAKE;
 
     private void Awake()
     {
         if(InitTime == StateMachineInitTime.AWAKE)
-            StateMachine = InitStateMachine();
+            StateMachine = CreateStateMachine();
     }
 
     private void Start()
     {
         if(InitTime == StateMachineInitTime.START)
-            StateMachine = InitStateMachine();
+            StateMachine = CreateStateMachine();
     }
 
     protected void Update()

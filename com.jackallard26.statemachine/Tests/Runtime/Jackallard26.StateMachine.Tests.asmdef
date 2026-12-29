@@ -1,11 +1,24 @@
 {
     "name": "Jackallard26.StateMachine.Tests",
+    "rootNamespace": "",
     "references": [
-        "Jackallard26.StateMachine"
-    ],
-    "optionalUnityReferences": [
-        "TestAssemblies"
+        "Jackallard26.StateMachine",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "StateMachineCore",
+        "MBLikeStateMachine"
     ],
     "includePlatforms": [],
-    "excludePlatforms": []
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
 }
