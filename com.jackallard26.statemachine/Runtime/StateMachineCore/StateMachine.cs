@@ -110,6 +110,9 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
         });
     }
 
+    public StateMachine(StateFactory firstStateFactory, TStateFactoryInput stateFactoryArg):
+    this(firstStateFactory, stateMachine=>{return stateFactoryArg;}) {}
+
     /// <summary>
     /// Used to change the <c>StateMachine</c>'s state.
     /// </summary>
