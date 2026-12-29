@@ -217,17 +217,17 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
     {
         if(CurrentState is IDefinesVoidStateCallback<TCallback, TInput> castedState)
         {
-            LockStateChanges(()=>{castedState.Callback(input);});
+            LockStateChanges(()=>{castedState.RunCallback(input);});
         }
         return false;
     }
 
-    public bool TryRunStateCallback<TCallback>()
-    where TCallback: StateCallback
+    public bool TryRunVoidStateCallback<TCallback>()
+    where TCallback: VoidStateCallback
     {
-        if(CurrentState is IDefinesStateCallback<TCallback> castedState)
+        if(CurrentState is IDefinesVoidStateCallback<TCallback> castedState)
         {
-            LockStateChanges(()=>{castedState.Callback();});
+            LockStateChanges(()=>{castedState.RunCallback();});
         }
         return false;
     }
@@ -240,7 +240,7 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
         if(CurrentState is IDefinesStateCallback<TCallback, TOutput> castedState)
         {
             IncrementTransitionLocks();
-            output = castedState.Callback();
+            output = castedState.RunCallback();
             DecrementTransitionLocks();
             return true;
         }
@@ -254,7 +254,7 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
         if(CurrentState is IDefinesStateCallback<TCallback, TInput, TOutput> castedState)
         {
             IncrementTransitionLocks();
-            output = castedState.Callback(input);
+            output = castedState.RunCallback(input);
             DecrementTransitionLocks();
             return true;
         }

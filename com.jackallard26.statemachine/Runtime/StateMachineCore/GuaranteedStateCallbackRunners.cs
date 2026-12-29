@@ -4,14 +4,14 @@ public static class GuaranteedStateCallbackRunners
     where TCallback: VoidStateCallback<TInput>
     where TState: State, IDefinesVoidStateCallback<TCallback, TInput>
     {
-        machine.LockStateChanges(()=>{machine.CurrentState.Callback(input);});
+        machine.LockStateChanges(()=>{machine.CurrentState.RunCallback(input);});
     }
 
-    public static void RunStateCallback<TState, TCallback>(this StateMachine<TState, object> machine)
-    where TCallback: StateCallback
-    where TState: State, IDefinesStateCallback<TCallback>
+    public static void RunVoidStateCallback<TState, TCallback>(this StateMachine<TState, object> machine)
+    where TCallback: VoidStateCallback
+    where TState: State, IDefinesVoidStateCallback<TCallback>
     {
-        machine.LockStateChanges(()=>{machine.CurrentState.Callback();});
+        machine.LockStateChanges(()=>{machine.CurrentState.RunCallback();});
     }
 
     public static TOutput RunStateCallback<TState, TCallback, TOutput>(this StateMachine<TState, object> machine)
@@ -19,7 +19,7 @@ public static class GuaranteedStateCallbackRunners
     where TState: State, IDefinesStateCallback<TCallback, TOutput>
     {
         machine.IncrementTransitionLocks();
-        TOutput output = machine.CurrentState.Callback();
+        TOutput output = machine.CurrentState.RunCallback();
         machine.DecrementTransitionLocks();
         return output;
     }
@@ -29,7 +29,7 @@ public static class GuaranteedStateCallbackRunners
     where TState: State, IDefinesStateCallback<TCallback, TInput, TOutput>
     {
         machine.IncrementTransitionLocks();
-        TOutput output = machine.CurrentState.Callback(input);
+        TOutput output = machine.CurrentState.RunCallback(input);
         machine.DecrementTransitionLocks();
         return output;
     }
