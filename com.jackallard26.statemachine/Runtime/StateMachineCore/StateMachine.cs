@@ -55,9 +55,9 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
     /// ensure that no other objects have a reference to this <c><typeparamref name="TState"/></c> instance, etc.
     /// </para>
     /// </remarks>
-    protected TState CurrentState {get; private set;}
+    internal TState CurrentState {get; private set;}
     private readonly Queue<StateFactory> queuedTransitions = new();
-    protected delegate void DoWhileLocked();
+    internal delegate void DoWhileLocked();
 
     /// <summary>
     /// Used to initialize <c>stateFactoryArg</c> while the state machine is itself being constructed.
@@ -189,20 +189,21 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
     /// <exception cref="Exception">
     /// Thrown when the maximum number of locks on this <c>StateMachine</c> (<c>uint.MaxValue</c>) is exceeded.
     /// </exception>
-    protected void LockStateChanges(DoWhileLocked doWhileLocked)
+    internal void LockStateChanges(DoWhileLocked doWhileLocked)
     {
         IncrementTransitionLocks();
         doWhileLocked();
+        DecrementTransitionLocks();
     }
 
-    private void IncrementTransitionLocks()
+    internal void IncrementTransitionLocks()
     {
         if(transitionLockCount == uint.MaxValue)
             throw new Exception("State machine already has maximum number of state change locks on it");
         ++transitionLockCount;
     }
 
-    private void DecrementTransitionLocks()
+    internal void DecrementTransitionLocks()
     {
         --transitionLockCount;
         TryDequeueTransitions();
@@ -221,13 +222,6 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
         return false;
     }
 
-    public void RunVoidStateCallback<TCallbackRunState, TCallback, TInput>(TInput input)
-    where TCallback: VoidStateCallback<TInput>
-    where TCallbackRunState: TState, IDefinesVoidStateCallback<TCallback, TInput>
-    {
-        TryRunVoidStateCallback<TCallback, TInput>(input);
-    }
-
     public bool TryRunStateCallback<TCallback>()
     where TCallback: StateCallback
     {
@@ -236,13 +230,6 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
             LockStateChanges(()=>{castedState.Callback();});
         }
         return false;
-    }
-
-    public void RunStateCallback<TCallbackRunState, TCallback>()
-    where TCallback: StateCallback
-    where TCallbackRunState: TState, IDefinesStateCallback<TCallback>
-    {
-        TryRunStateCallback<TCallback>();
     }
 
     #nullable enable
@@ -260,16 +247,6 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
         return false;
     }
 
-    public TOutput RunStateCallback<TCallbackRunState, TCallback, TOutput>()
-    where TCallback: StateCallback<TOutput>
-    where TCallbackRunState: TState, IDefinesStateCallback<TCallback, TOutput>
-    {
-        if(TryRunStateCallback<TCallback, TOutput>(out TOutput? output) && output is TOutput castedOutput)
-            return castedOutput;
-        else
-            throw new Exception("Try state callback run function set output to null despite TState defining the callback");
-    }
-
     public bool TryRunStateCallback<TCallback, TInput, TOutput>(TInput input, out TOutput? output)
     where TCallback: StateCallback<TInput, TOutput>
     {
@@ -282,16 +259,6 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
             return true;
         }
         return false;
-    }
-
-    public TOutput RunStateCallback<TCallbackRunState, TCallback, TInput, TOutput>(TInput input)
-    where TCallback: StateCallback<TInput, TOutput>
-    where TCallbackRunState: TState, IDefinesStateCallback<TCallback, TInput, TOutput>
-    {
-        if(TryRunStateCallback<TCallback, TInput, TOutput>(input, out TOutput? output) && output is TOutput castedOutput)
-            return castedOutput;
-        else
-            throw new Exception("Try state callback run function set output to null despite TState defining the callback");
     }
 #endregion
 }
