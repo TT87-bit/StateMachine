@@ -1,0 +1,16 @@
+{
+    "name": "MBLikeStateMachine",
+    "rootNamespace": "",
+    "references": [
+        "GUID:c092b2f6f3c532a448516493221c5f0f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
