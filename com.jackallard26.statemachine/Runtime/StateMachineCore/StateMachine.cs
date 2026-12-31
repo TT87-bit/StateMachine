@@ -20,10 +20,12 @@ using System.Collections.Generic;
 /// </para>
 /// </remarks>
 /// <typeparam name="TState">The type of state this machine can be in.</typeparam>
-/// <typeparam name="TStateFactoryInput"><c>stateFactoryArg</c>'s type.
+/// <typeparam name="TStateFactoryArg"><c>stateFactoryArg</c>'s type.
 /// </typeparam>
-public abstract class StateMachine<TState, TStateFactoryInput> where TState: State
+public abstract class StateMachine<TState, TStateFactoryArg> where TState: State
 {
+    protected abstract void FinalizeStateFactoryArg(TStateFactoryArg factoryArg);
+
     /// <summary>
     /// Constructs a new <c><typeparamref name="TState"/></c> using <c>input</c> to "bind" it to the <c>StateMachine</c>'s data.
     /// Placed into the state machine's transition queue after passing it into <c>QueueStateTransition()</c>, then dequeued and called 
@@ -32,7 +34,7 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
     /// <param name="input">An object passed from the <c>StateMachine</c> that will enter the returned state. Contains at least 
     /// some of the data the machine controls/has access to.</param>
     /// <returns>The state object the state machine will enter.</returns>
-    public delegate TState StateFactory(TStateFactoryInput input);
+    public delegate TState StateFactory(TStateFactoryArg input);
 
     /// <summary>
     /// The state the machine is currently in.
@@ -60,58 +62,26 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
     internal delegate void DoWhileLocked();
 
     /// <summary>
-    /// Used to initialize <c>stateFactoryArg</c> while the state machine is itself being constructed.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The state machine being constructed is provided as an argument in case <c>stateFactoryArg</c> is supposed
-    /// to contain a reference to the <c>StateMachine</c> in question. 
-    /// </para><para>
-    /// Queueing state transitions on <c>newStateMachine</c> through this delegate is not allowed.
-    /// </para><para>
-    /// When this is called normally, <c>newStateMachine.CurrentState</c> will be the state <c>newStateMachine</c> is about
-    /// to enter as its first state, and <c>stateFactoryArg</c> will obviously be null.
-    /// </para>
-    /// </remarks>
-    /// <param name="newStateMachine">The state machine being constructed.</param>
-    /// <returns>The object to permanently serve as <c>stateFactoryArg</c>.</returns>
-    public delegate TStateFactoryInput 
-    InitStateFactoryArg(StateMachine<TState, TStateFactoryInput> newStateMachine);
-
-    /// <summary>
     /// The state machine will pass this into all calls to 
-    /// <c>StateFactory(<typeparamref name="TStateFactoryInput"/> input)</c>. At its discretion, the factory will then give
+    /// <c>StateFactory(<typeparamref name="TStateFactoryArg"/> input)</c>. At its discretion, the factory will then give
     /// at least parts of this data to the newly-constructed <c>State</c> to give it the information it needs about this state
     /// machine and what it controls.
     /// </summary>
-    private readonly TStateFactoryInput stateFactoryArg;
+    private readonly TStateFactoryArg stateFactoryArg;
     private readonly bool initialized = false;
     private uint transitionLockCount = 0;
 
-    /// <summary>
-    /// Constructs the <c><typeparamref name="TStateFactoryInput"/></c> the new <c>StateMachine</c> will pass into 
-    /// state factories when changing states,
-    /// then enters <c>initialState</c>.
-    /// See the documentation for <c>InitStateFactoryArg()</c> for more info.
-    /// </summary>
-    /// <param name="firstStateFactory">Constructs the state the new state machine will start out in. Should not attempt to
-    /// queue state transitions on the argument state machine.</param>
-    /// <param name="initStateFactoryArg">Initializes the argument to pass into <c>firstStateFactory</c> and all later state
-    /// factories used by this state machine.</param>
-    /// <seealso cref="StateFunctionArgFactory"/>
-    public StateMachine(StateFactory firstStateFactory, InitStateFactoryArg initStateFactoryArg)
+    public StateMachine(StateFactory firstStateFactory, TStateFactoryArg stateFactoryArg)
     {
-        stateFactoryArg = initStateFactoryArg(this);
+        FinalizeStateFactoryArg(stateFactoryArg);
+        this.stateFactoryArg = stateFactoryArg;
         CurrentState = firstStateFactory(stateFactoryArg);
         initialized = true;
-        LockStateChanges(() =>
+        LockStateChanges(()=>
         {
-            firstStateFactory(stateFactoryArg);
+            CurrentState.Enter();
         });
     }
-
-    public StateMachine(StateFactory firstStateFactory, TStateFactoryInput stateFactoryArg):
-    this(firstStateFactory, stateMachine=>{return stateFactoryArg;}) {}
 
     /// <summary>
     /// Used to change the <c>StateMachine</c>'s state.
@@ -142,7 +112,7 @@ public abstract class StateMachine<TState, TStateFactoryInput> where TState: Sta
     /// If there is at least one state change lock on this machine, it will hold off on transitioning until the moment the
     /// last lock on it is released, at which point will dequeue all queued transitions in a FILO order.
     /// </remarks>
-    /// <param name="nextState">Constructs the state to transition into.</param>
+    /// <param name="nextStateFactory">Constructs the state to transition into.</param>
     /// /// <exception cref="Exception">
     /// Thrown if called through the state arg factory during construction.
     /// </exception>

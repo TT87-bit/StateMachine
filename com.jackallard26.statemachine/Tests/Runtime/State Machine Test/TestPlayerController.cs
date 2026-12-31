@@ -3,8 +3,13 @@ using UnityEngine;
 
 public class TestPlayerController : StateMachineMB<TestPlayerStateMachine, TestPlayerState, TestPlayerController>
 {
+    internal void SetStateMachine(TestPlayerStateMachine stateMachine)
+    {
+        StateMachine = stateMachine;
+    }
+
     protected override TestPlayerStateMachine CreateStateMachine()
     {
-        return new(TestPlayerState.BasicFactory<TestPlayerIdleState>, this);
+        return new TestPlayerStateMachine(TestPlayerState.BasicFactory<TestPlayerIdleState>, this);
     }
 }

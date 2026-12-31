@@ -1,23 +1,39 @@
+using System;
 using UnityEngine;
 
 public abstract class StateMachineMB<TMachine, TState, TStateFactoryInput> : MonoBehaviour
 where TState: State
 where TMachine: MBLikeStateMachine<TState, TStateFactoryInput>
 {
-    protected abstract TMachine CreateStateMachine();
-    protected TMachine StateMachine {get; private set;}
+    private TMachine _stateMachine;
+    protected TMachine StateMachine 
+    {
+        get {return _stateMachine;}
+        set
+        {
+            if(_stateMachine != null)
+                throw new Exception("Attempted to set a StateMachineMB's StateMachine property multiple times");
+            else _stateMachine = value;
+        }
+    }
     protected readonly StateMachineInitTime InitTime = StateMachineInitTime.AWAKE;
+
+    protected abstract TMachine CreateStateMachine();
+    private void InitStateMachine()
+    {
+        StateMachine ??= CreateStateMachine();
+    }
 
     private void Awake()
     {
         if(InitTime == StateMachineInitTime.AWAKE)
-            StateMachine = CreateStateMachine();
+            InitStateMachine();
     }
 
     private void Start()
     {
         if(InitTime == StateMachineInitTime.START)
-            StateMachine = CreateStateMachine();
+            InitStateMachine();
     }
 
     protected void Update()

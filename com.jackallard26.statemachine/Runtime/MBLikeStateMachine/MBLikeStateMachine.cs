@@ -1,9 +1,7 @@
-public class MBLikeStateMachine<TState, TStateFactoryInput> : StateMachine<TState, TStateFactoryInput>
+public abstract class MBLikeStateMachine<TState, TStateFactoryArg> : StateMachine<TState, TStateFactoryArg>
 where TState : State
 {
-    public MBLikeStateMachine(StateFactory firstStateFactory, InitStateFactoryArg initStateFactoryArg): 
-    base(firstStateFactory, initStateFactoryArg){}
-    public MBLikeStateMachine(StateFactory firstStateFactory, TStateFactoryInput stateFactoryArg): 
+    public MBLikeStateMachine(StateFactory firstStateFactory, TStateFactoryArg stateFactoryArg): 
     base(firstStateFactory, stateFactoryArg){}
 
     public void Update() {TryRunVoidStateCallback<StateUpdateCallback>();}
