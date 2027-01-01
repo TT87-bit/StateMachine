@@ -21,7 +21,8 @@ where TMachine: MBLikeStateMachine<TState, TStateFactoryInput>
     protected abstract TMachine CreateStateMachine();
     private void InitStateMachine()
     {
-        StateMachine ??= CreateStateMachine();
+        TMachine stateMachine = CreateStateMachine();
+        StateMachine ??= stateMachine;
     }
 
     private void Awake()

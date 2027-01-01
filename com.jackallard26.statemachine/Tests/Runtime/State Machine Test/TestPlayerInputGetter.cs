@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public static class TestPlayerControlGetter
+public static class TestPlayerInputGetter
 {
     public static Vector2 DirectionalInput()
     {

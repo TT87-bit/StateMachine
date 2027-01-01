@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3399142458807242778}
   - component: {fileID: -1301511664064455310}
   - component: {fileID: 6315606650744287864}
+  - component: {fileID: 740851238058151017}
   m_Layer: 0
   m_Name: Test Player
   m_TagString: Untagged
@@ -157,3 +158,23 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &740851238058151017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1522384146674796853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aee61dacac54e2949bfd025293b70683, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: StateMachineTest::TestPlayerController
+  idleDeceleration: 6
+  walkingAcceleration: 20
+  movementSpeed: 4.5
+  overSpeedLimitDeceleration: 20
+  turnSpeed: 360
+  maxSkidlessTurnAngle: 120
+  skidDeceleration: 10
+  minSkidSpeedBeforeStop: 2
