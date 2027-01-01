@@ -170,11 +170,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aee61dacac54e2949bfd025293b70683, type: 3}
   m_Name: 
   m_EditorClassIdentifier: StateMachineTest::TestPlayerController
-  idleDeceleration: 6
+  idleDeceleration: 12
   walkingAcceleration: 20
-  movementSpeed: 4.5
+  movementSpeed: 6.5
   overSpeedLimitDeceleration: 20
   turnSpeed: 360
-  maxSkidlessTurnAngle: 120
-  skidDeceleration: 10
-  minSkidSpeedBeforeStop: 2
+  maxSkidlessTurnAngle: 110
+  skidDeceleration: 30
+  minSkidSpeedBeforeStop: 1

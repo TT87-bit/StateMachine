@@ -7,7 +7,7 @@ public class TestPlayerWalkState : TestPlayerState, IDefinesVoidStateCallback<St
 
     protected override void Enter()
     {
-        ShouldStopCheck();
+        if(ShouldStopCheck()) return;
     }
 
     public void RunCallback()
@@ -15,13 +15,14 @@ public class TestPlayerWalkState : TestPlayerState, IDefinesVoidStateCallback<St
         directionInput = TestPlayerInputGetter.DirectionalInput();
         
         if(ShouldStopCheck()) return;
-        else if(Vector2.Angle(directionInput, Controller.Direction) > Controller.maxSkidlessTurnAngle)
+        else if(Controller.Speed > Controller.minSkidSpeedBeforeStop && 
+        Vector2.Angle(directionInput, Controller.Velocity) > Controller.maxSkidlessTurnAngle)
         {
             Controller.GetStateMachine().QueueStateTransition(BasicFactory<TestPlayerSkidState>);
         }
         else
         {
-            float speed = Controller.Rigidbody.linearVelocity.magnitude;
+            float speed = Controller.Speed;
             if(speed < Controller.movementSpeed)
             {
                 speed += Controller.walkingAcceleration * Time.fixedDeltaTime;
@@ -39,7 +40,7 @@ public class TestPlayerWalkState : TestPlayerState, IDefinesVoidStateCallback<St
             * math.sign(angleDiff);
 
             Controller.Direction = Quaternion.Euler(0, 0, rotationThisFrame) * Controller.Direction;
-            Controller.Rigidbody.linearVelocity = Controller.Direction * speed;
+            Controller.Velocity = Controller.Direction * speed;
         }
     }
 

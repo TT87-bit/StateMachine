@@ -14,7 +14,19 @@ public class TestPlayerController : StateMachineMB<TestPlayerStateMachine, TestP
             transform.up = value;
         }
     }
-    public Rigidbody2D Rigidbody {get; private set;}
+    private Rigidbody2D Rigidbody {get; set;}
+    public Vector2 Velocity
+    {
+        get
+        {
+            return Rigidbody.linearVelocity;
+        }
+        set
+        {
+            Rigidbody.linearVelocity = value;
+        }
+    }
+    public float Speed {get{return Velocity.magnitude;}}
 
     [Header("Idling")]
     [Min(0)] public float idleDeceleration = 4;

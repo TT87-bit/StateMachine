@@ -1,22 +1,28 @@
-using Unity.Mathematics;
 using UnityEngine;
 
 public class TestPlayerSkidState : TestPlayerState, IDefinesVoidStateCallback<StateFixedUpdateCallback>
 {
     public void RunCallback()
     {
-        Controller.Direction = TestPlayerInputGetter.DirectionalInput();
-        Vector2 velocity = Controller.Rigidbody.linearVelocity;
-        float speed = velocity.magnitude;
-        if(speed < Controller.minSkidSpeedBeforeStop)
+        Vector2 directionInput = TestPlayerInputGetter.DirectionalInput();
+        if(directionInput == Vector2.zero)
         {
             Controller.GetStateMachine().QueueStateTransition(BasicFactory<TestPlayerIdleState>);
+            return;
         }
-        else
+
+        Controller.Direction = directionInput;
+        float speed = Controller.Speed;
+        speed -= Controller.skidDeceleration * Time.fixedDeltaTime;
+        Controller.Velocity = Controller.Velocity.normalized * speed;
+        if(speed < Controller.minSkidSpeedBeforeStop)
         {
-            speed -= Controller.skidDeceleration * Time.fixedDeltaTime;
-            speed = math.max(0, speed);
-            Controller.Rigidbody.linearVelocity = velocity.normalized * speed;
+            Controller.Velocity = Vector2.zero;
+            Controller.GetStateMachine().QueueStateTransition(BasicFactory<TestPlayerIdleState>);
+        }
+        else if(Vector2.Angle(directionInput, Controller.Velocity) <= Controller.maxSkidlessTurnAngle)
+        {
+            Controller.GetStateMachine().QueueStateTransition(BasicFactory<TestPlayerWalkState>);
         }
     }
 }

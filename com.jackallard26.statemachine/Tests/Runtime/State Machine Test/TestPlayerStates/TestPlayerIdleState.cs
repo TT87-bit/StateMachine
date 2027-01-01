@@ -14,11 +14,10 @@ public class TestPlayerIdleState : TestPlayerState, IDefinesVoidStateCallback<St
         directionInput = TestPlayerInputGetter.DirectionalInput();
         if(!ShouldWalkCheck())
         {
-            Vector2 velocity = Controller.Rigidbody.linearVelocity;
-            float speed = velocity.magnitude; 
+            float speed = Controller.Speed; 
             speed -= Controller.idleDeceleration * Time.fixedDeltaTime;
             speed = math.max(0, speed);
-            Controller.Rigidbody.linearVelocity = velocity.normalized * speed;
+            Controller.Velocity = Controller.Velocity.normalized * speed;
         }
     }
 
@@ -26,7 +25,8 @@ public class TestPlayerIdleState : TestPlayerState, IDefinesVoidStateCallback<St
     {
         if(directionInput != Vector2.zero)
         {
-            Controller.Direction = directionInput;
+            if(Controller.Speed < Controller.minSkidSpeedBeforeStop)
+                Controller.Direction = directionInput;
             Controller.GetStateMachine().QueueStateTransition(BasicFactory<TestPlayerWalkState>);
             return true;
         }
